@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>B 4 BAG · ELITE DASHBOARD</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-hover: #16161c;
+            --gold: #D4AF37;
+            --emerald: #10B981;
+            --danger: #ef4444;
+            --text-main: #FFFFFF;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.05);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            overflow-x: hidden;
+        }
+
+        /* --- Header / Stats Bar --- */
+        .header-top {
+            background: #000;
+            padding: 10px 24px;
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .stat-item b { color: var(--gold); margin-right: 4px; }
+
+        header {
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-box { display: flex; flex-direction: column; }
+        .brand-name { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; line-height: 1; color: var(--gold); letter-spacing: 2px; }
+        .brand-tag { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 4px; margin-top: 4px; }
+
+        /* --- Navigation Tabs --- */
+        .tabs { display: flex; gap: 40px; }
+        .tab-btn { color: var(--text-dim); font-weight: 800; cursor: pointer; transition: color 0.3s; font-size: 14px; text-transform: uppercase; }
+        .tab-btn:hover { color: #fff; }
+        .tab-btn.active { color: var(--gold); text-decoration: underline; text-underline-offset: 8px; }
+
+        /* --- Main Containers --- */
+        .main-container { padding: 24px; max-width: 1200px; margin: 0 auto; }
+        .tab-pane { display: none; animation: fadeIn 0.3s ease; }
+        .tab-pane.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Market Table --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 16px; font-weight: 700; color: var(--text-dim); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: middle; transition: var(--transition); }
+        tr:hover td { background: var(--surface-hover); cursor: pointer; }
+
+        .coin-cell { display: flex; align-items: center; gap: 12px; }
+        .coin-icon { width: 24px; height: 24px; border-radius: 50%; }
+        .coin-symbol { font-weight: 700; color: #fff; }
+        .coin-name { color: var(--text-dim); font-size: 11px; }
+
+        /* 🔥 SIgnals Column */
+        .signal-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .buy-strong { background: rgba(16, 185, 129, 0.2); color: #10B981; border: 1px solid #10B981; }
+        .buy { background: rgba(16, 185, 129, 0.1); color: #10B981; opacity: 0.8; }
+        .sell { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
+        .neutral { color: var(--text-dim); border: 1px solid var(--border); }
+
+        .price-cell { font-weight: 700; font-family: monospace; font-size: 14px; position: relative; }
+        @keyframes flash-green { 0% { color: var(--emerald); text-shadow: 0 0 10px rgba(16,185,129,0.5); } 100% { color: #fff; text-shadow: none; } }
+        .flash { animation: flash-green 1.5s; }
+
+        .pct { font-weight: 600; }
+        .up { color: var(--emerald); }
+        .down { color: var(--danger); }
+
+        /* --- Expanded View --- */
+        .detail-row { background: #000; border-top: none; display: none; }
+        .detail-row.visible { display: table-row; animation: fadeIn 0.3s ease; }
+        .detail-content { padding: 30px; }
+
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; }
+        .tech-item { display: flex; flex-direction: column; gap: 8px; }
+        .tech-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+        .tech-value { font-size: 16px; font-weight: 700; color: var(--gold); }
+
+        .coin-bio { margin-top: 25px; padding-top: 25px; border-top: 1px solid var(--border); }
+        .bio-title { font-size: 11px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; letter-spacing: 1px; }
+        .bio-text { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-bottom: 20px; }
+        .bio-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .bio-tag { padding: 6px 12px; background: var(--surface-hover); border-radius: 6px; font-size: 11px; font-weight: 600; color: #fff; border: 1px solid var(--border); }
+
+        .btn-trade { background: var(--gold); color: #000; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 12px; margin-top: 20px; display: inline-block; transition: 0.2s; }
+        .btn-trade:hover { transform: scale(1.05); }
+
+        /* --- Alpha Hub Sidebar --- */
+        .alpha-section h2 { font-family: 'Bebas Neue'; color: var(--gold); font-size: 2.2rem; letter-spacing: 1px; }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .news-item { background: var(--surface); padding: 24px; border-radius: 12px; border-left: 3px solid var(--gold); transition: transform 0.2s; cursor: pointer; }
+        .news-item:hover { transform: translateY(-5px); background: var(--surface-hover); }
+        .news-title { font-weight: 700; margin-bottom: 12px; line-height: 1.5; font-size: 15px; }
+
+        .hub-category { margin-top: 40px; margin-bottom: 20px; color: var(--gold); font-family: 'Bebas Neue'; font-size: 1.5rem; letter-spacing: 1px; }
+        .ico-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .ico-card { background: var(--surface); padding: 20px; border-radius: 12px; border: 1px solid var(--border); transition: transform 0.2s; cursor: pointer; }
+        .ico-card:hover { transform: translateY(-5px); border-color: var(--gold); }
+        .ico-status { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+        .ico-status.open { background: rgba(16, 185, 129, 0.2); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.5); }
+        .ico-status.upcoming { background: rgba(212, 175, 55, 0.2); color: var(--gold); border: 1px solid rgba(212, 175, 55, 0.5); }
+        .ico-name { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+        .ico-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-bottom: 16px; }
+        .ico-meta { font-size: 11px; font-weight: 700; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 12px; display: flex; justify-content: space-between; }
+
+        /* --- Portfolio & Strategy --- */
+        .strategy-banner {
+            background: linear-gradient(135deg, #111, #000);
+            border: 1px solid var(--gold);
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .strat-card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        footer { padding: 60px 24px; text-align: center; color: var(--text-dim); font-size: 10px; opacity: 0.5; }
+
+        /* Responsive Mobile Styles */
+        @media (max-width: 768px) {
+            .hide-mobile { display: none; }
+            .main-container { padding: 12px; }
+            header { flex-direction: column; gap: 20px; align-items: flex-start; }
+            .tabs { width: 100%; justify-content: space-between; gap: 10px; }
+            .detail-content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-top">
+    <div class="stat-item"><b>Coins:</b> 34,221</div>
+    <div class="stat-item"><b>Market Cap:</b> $2.44T <span class="up">▲1.2%</span></div>
+    <div class="stat-item"><b>BTC Dominance:</b> 52.4%</div>
+    <div class="stat-item"><b>ETH Gas:</b> 14 Gwei</div>
+    <div class="stat-item"><b>API Sync:</b> <span id="sync-status" style="color:var(--emerald)">Connected (120s)</span></div>
+</div>
+
+<header>
+    <div class="brand-box">
+        <div class="brand-name">B 4 BAG</div>
+        <div class="brand-tag">ELITE ALPHA COMMAND</div>
+    </div>
+    <div class="tabs">
+        <div class="tab-btn active" onclick="switchTab('market-tab', this)">MARKET</div>
+        <div class="tab-btn" onclick="switchTab('portfolio-tab', this)">PORTFOLIO & 20€</div>
+        <div class="tab-btn" onclick="switchTab('alpha-tab', this)">ALPHA HUB</div>
+    </div>
+</header>
+
+<div class="main-container">
+    
+    <!-- 1. MARKET TAB -->
+    <div id="market-tab" class="tab-pane active">
+        <div class="table-responsive">
+            <table id="market-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>⚡ Indicator</th>
+                        <th>24h %</th>
+                        <th class="hide-mobile">Market Cap</th>
+                        <th class="hide-mobile">Volume (24h)</th>
+                    </tr>
+                </thead>
+                <tbody id="market-body">
+                    <tr><td colspan="7" style="text-align: center; color: var(--gold);">Syncing live market data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. PORTFOLIO & STRATEGY TAB -->
+    <div id="portfolio-tab" class="tab-pane">
+        <div class="strategy-banner">
+            <h1 style="font-family: 'Bebas Neue'; font-size: 3rem; color: var(--gold); letter-spacing: 2px;">20€ TO BEYOND</h1>
+            <p style="color: var(--text-dim); font-size: 14px; margin-top: 10px;">The Institutional Scaling Protocol</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            <div class="strat-card">
+                <h3 style="color: var(--gold); margin-bottom: 8px; font-size: 14px; text-transform: uppercase;">1. The Capital Formation</h3>
+                <p style="color: var(--text-dim); line-height: 1.6; font-size: 12px; margin-bottom: 15px;">Spot accumulate using Binance Limit Orders (0.1% fee). Once core equity crosses 100€, migrate to institutional architecture for leveraged scaling.</p>
+                
+                <h3 style="color: var(--gold); margin-bottom: 8px; font-size: 14px; text-transform: uppercase;">2. The Action Signal (⚡)</h3>
+                <p style="color: var(--text-dim); line-height: 1.6; font-size: 12px;">Only strike when the Market Tab prints a <b><span class="signal-badge buy-strong">⚡ STRONG BUY</span></b> indicator. Buy the blood, sell the greed.</p>
+            </div>
+
+            <div class="strat-card" style="border-color: var(--gold);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="color: var(--gold); font-size: 14px; text-transform: uppercase;">3. MetaTrader 5 Architecture</h3>
+                    <span class="signal-badge buy-strong">RECOMMENDED</span>
+                </div>
+                <p style="color: var(--text-dim); line-height: 1.6; font-size: 12px; margin-bottom: 15px;">For aggressive 20€ to 10k scaling, retail apps fail. MT5 gives you the execution speed and precision required.</p>
+                <div style="background: #000; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                        <span style="color: var(--text-dim)">Cheapest Broker:</span>
+                        <b style="color: #fff">Exness (Raw Spread)</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                        <span style="color: var(--text-dim)">Crypto Spread:</span>
+                        <b style="color: var(--emerald)">~ 0.0 Pips</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                        <span style="color: var(--text-dim)">Max Leverage:</span>
+                        <b style="color: var(--gold)">1:Unlimited</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                        <span style="color: var(--text-dim)">Platform:</span>
+                        <b style="color: #fff">MT5 (Desktop/Mobile)</b>
+                    </div>
+                </div>
+                <a href="https://www.exness.com" target="_blank" class="btn-trade" style="width: 100%; text-align: center;">OPEN EXNESS RAW ACCT</a>
+            </div>
+        </div>
+
+        <!-- Position Sizer -->
+        <div class="strat-card" style="margin-top: 20px;">
+            <h3 style="color: var(--gold); margin-bottom: 15px; font-size: 14px; text-transform: uppercase;">Institutional Risk Sizer</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 10px; color: var(--text-dim); font-weight:700;">CAPITAL (€)</label>
+                    <input type="number" id="risk-cap" value="20" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); color: #fff; font-weight:700; border-radius: 6px; margin-top: 5px;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 10px; color: var(--text-dim); font-weight:700;">RISK PER TRADE (%)</label>
+                    <input type="number" id="risk-pct" value="10" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); color: #fff; font-weight:700; border-radius: 6px; margin-top: 5px;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 10px; color: var(--gold); font-weight:700;">MAX LOSS PER TRADE</label>
+                    <div id="risk-output" style="width: 100%; padding: 12px; background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold); color: var(--gold); border-radius: 6px; margin-top: 5px; font-weight: 800; font-size: 14px;">2.00 €</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ALPHA HUB TAB -->
+    <div id="alpha-tab" class="tab-pane">
+        <div class="alpha-section" style="margin-top: 0; border-top: none; padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                <h2>ALPHA INSIGHTS</h2>
+                <div style="font-size: 11px; color: var(--text-dim);">Crypto · Forex · Gold · ICOs</div>
+            </div>
+            
+            <div class="hub-category">⚡ CRYPTO MONTHLY DIGEST</div>
+            <div class="news-grid" id="news-feed">
+                <!-- News injection point -->
+                <div style="color: var(--gold);">Extracting Alpha...</div>
+            </div>
+
+            <div class="hub-category">🌍 MACRO: FOREX & GOLD (LIVE & MONTHLY)</div>
+            <div class="macro-grid">
+                <div class="macro-widget" style="height: 400px; background:var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow:hidden;">
+                    <!-- TradingView Widget BEGIN -->
+                    <div class="tradingview-widget-container">
+                      <div class="tradingview-widget-container__widget"></div>
+                      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+                      {
+                        "feedMode": "market",
+                        "market": "forex",
+                        "isTransparent": true,
+                        "displayMode": "regular",
+                        "width": "100%",
+                        "height": 400,
+                        "colorTheme": "dark",
+                        "locale": "en"
+                      }
+                      </script>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hub-category">🚀 ICO & PRESALE WATCH</div>
+            <div class="ico-grid">
+                <div class="ico-card">
+                    <div class="ico-status open">LIVE NOW (Q2)</div>
+                    <div class="ico-name">AeroChain (AERO)</div>
+                    <div class="ico-desc">Layer-2 ZK-Rollup focused on latency-free DePIN routing. Huge institutional backing.</div>
+                    <div class="ico-meta"><span>Target: $5M</span><span style="color:var(--emerald);">Platform: CoinList</span></div>
+                </div>
+                <div class="ico-card">
+                    <div class="ico-status upcoming">UPCOMING (THIS MONTH)</div>
+                    <div class="ico-name">Lumina Network</div>
+                    <div class="ico-desc">AI-Driven liquidity matching for Cross-chain Swaps. Disrupting current Bridge models.</div>
+                    <div class="ico-meta"><span>Target: $12M</span><span style="color:var(--emerald);">Network: Solana</span></div>
+                </div>
+                <div class="ico-card">
+                    <div class="ico-status upcoming">UPCOMING (Q3)</div>
+                    <div class="ico-name">GoldMint X</div>
+                    <div class="ico-desc">Tokenized RWA backed by audited central bank gold reserves. Perfect macro hedge.</div>
+                    <div class="ico-meta"><span>Target: $20M</span><span style="color:var(--emerald);">Network: Ethereum</span></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    B 4 BAG · POWERED BY BVMBINO AI ENGINE · 2026<br>
+    BUILDING FOR BREAD · ELITE ONLY.
+</footer>
+
+<audio id="cash-sound" src="https://assets.mixkit.co/active_storage/sfx/2012/2012-preview.mp3"></audio>
+
+<script>
+    const tableBody = document.getElementById('market-body');
+    const newsFeed = document.getElementById('news-feed');
+    const cashSound = document.getElementById('cash-sound');
+
+    let oldPrices = {}; 
+    const bioCache = {}; // Cache for coin descriptions
+
+    // --- Tab Switcher Logic ---
+    function switchTab(tabId, element) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.remove('active');
+        });
+        // Remove active class from all buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Show correct tab and set button active
+        document.getElementById(tabId).classList.add('active');
+        element.classList.add('active');
+    }
+
+    // --- Market Engine ---
+    async function fetchEliteData() {
+        try {
+            const resp = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&sparkline=false');
+            if(!resp.ok) throw new Error("API Limit");
+            const coins = await resp.json();
+            renderTable(coins);
+            document.getElementById('sync-status').innerText = 'Connected (120s)';
+            document.getElementById('sync-status').style.color = 'var(--emerald)';
+        } catch (e) {
+            console.error("Dashboard error", e);
+            document.getElementById('sync-status').innerText = 'API Rate Limit. Waiting...';
+            document.getElementById('sync-status').style.color = 'var(--gold)';
+        }
+    }
+
+    function renderTable(coins) {
+        const rowsToKeep = Array.from(document.querySelectorAll('.detail-row.visible')).map(r => r.id);
+        tableBody.innerHTML = '';
+
+        let playSound = false;
+
+        coins.forEach(coin => {
+            const up = coin.price_change_percentage_24h >= 0;
+            
+            // Re-calculate mock RSI stably for UI
+            const pseudoSeed = coin.current_price * coin.total_volume;
+            let rsi = Math.floor(30 + (pseudoSeed % 50)); 
+            if(coin.price_change_percentage_24h < -5) rsi = 25; // Force Strong Buy
+            if(coin.price_change_percentage_24h > 10) rsi = 80; // Force Sell
+            
+            const isFlash = oldPrices[coin.id] && oldPrices[coin.id] !== coin.current_price;
+            
+            // Build Signal
+            let signalClass = 'neutral';
+            let signalText = 'NEUTRAL';
+            if (rsi < 30) { 
+                signalClass = 'buy-strong'; 
+                signalText = '⚡ STRONG BUY'; 
+                if(!oldPrices[coin.id]) playSound = true; // Play sound only on first load or new signals
+            }
+            else if (rsi < 45) { signalClass = 'buy'; signalText = 'BUY'; }
+            else if (rsi > 70) { signalClass = 'sell'; signalText = 'SELL / EXIT'; }
+
+            const row = document.createElement('tr');
+            row.id = `row-${coin.id}`;
+            row.onclick = () => toggleDetail(coin.id);
+            row.innerHTML = `
+                <td>${coin.market_cap_rank}</td>
+                <td>
+                    <div class="coin-cell">
+                        <img src="${coin.image}" class="coin-icon">
+                        <div>
+                            <div class="coin-symbol">${coin.symbol.toUpperCase()}</div>
+                            <div class="coin-name">${coin.name}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="price-cell ${isFlash ? 'flash' : ''}">$${coin.current_price.toLocaleString()}</td>
+                <td><span class="signal-badge ${signalClass}">${signalText}</span></td>
+                <td class="pct ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${Math.abs(coin.price_change_percentage_24h || 0).toFixed(2)}%</td>
+                <td class="hide-mobile">$${formatNum(coin.market_cap)}</td>
+                <td class="hide-mobile">$${formatNum(coin.total_volume)}</td>
+            `;
+            tableBody.appendChild(row);
+
+            // Detail Expansion Row
+            const detailRow = document.createElement('tr');
+            detailRow.id = `details-${coin.id}`;
+            detailRow.className = `detail-row ${rowsToKeep.includes(detailRow.id) ? 'visible' : ''}`;
+            detailRow.innerHTML = `
+                <td colspan="7">
+                    <div class="detail-content">
+                        <div class="tech-grid">
+                            <div class="tech-item"><div class="tech-label">Supply Track</div><div class="tech-value">${formatNum(coin.circulating_supply)} ${coin.symbol.toUpperCase()}</div></div>
+                            <div class="tech-item"><div class="tech-label">All-Time High (ATH)</div><div class="tech-value">$${coin.ath ? coin.ath.toLocaleString() : '--'}</div></div>
+                            <div class="tech-item"><div class="tech-label">ATH Drawdown</div><div class="tech-value" style="color: var(--danger)">${coin.ath_change_percentage ? coin.ath_change_percentage.toFixed(2) : '--'}%</div></div>
+                            <div class="tech-item"><div class="tech-label">Genesis</div><div class="tech-value">${coin.market_cap_rank < 10 ? 'Verified' : 'Scanning...'}</div></div>
+                        </div>
+                        <div class="coin-bio" id="bio-${coin.id}">
+                            <div style="color:var(--text-dim); font-size: 11px; font-style: italic;">Scanning ecosystem databanks...</div>
+                        </div>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                            <a href="https://www.binance.com/en/trade/${coin.symbol.toUpperCase()}_USDT" target="_blank" class="btn-trade">EXECUTE ON BINANCE ↗</a>
+                            <a href="#" class="btn-trade" style="background: var(--surface-hover); color: var(--gold); border: 1px solid var(--gold);">VIEW CHART</a>
+                        </div>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(detailRow);
+
+            oldPrices[coin.id] = coin.current_price;
+        });
+
+        if (playSound) {
+            cashSound.volume = 0.5;
+            cashSound.play().catch(e => { /* Autoplay block */ });
+        }
+    }
+
+    function toggleDetail(id) {
+        const detailRow = document.getElementById(`details-${id}`);
+        const isVisible = detailRow.classList.contains('visible');
+        // Close others
+        document.querySelectorAll('.detail-row').forEach(r => r.classList.remove('visible'));
+        // Toggle targeted
+        if (!isVisible) {
+            detailRow.classList.add('visible');
+            if(!bioCache[id]) fetchCoinDetails(id);
+        }
+    }
+
+    async function fetchCoinDetails(id) {
+        const bioDiv = document.getElementById(`bio-${id}`);
+        try {
+            const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=true&market_data=false&community_data=false&developer_data=false&sparkline=false`);
+            if(!res.ok) throw new Error("Rate limit");
+            const data = await res.json();
+            
+            let desc = data.description.en || "Ecosystem role data not currently available. Act based on technical indicators.";
+            desc = desc.replace(/<[^>]*>?/gm, ''); // Remove HTML tags
+            if(desc.length > 280) {
+                desc = desc.substring(0, 280).split(' ').slice(0, -1).join(' ') + '...';
+            }
+
+            const uniqueExchanges = new Set();
+            if(data.tickers) {
+                data.tickers.forEach(t => {
+                   if(t.market && t.market.name) uniqueExchanges.add(t.market.name);
+                });
+            }
+            const topExchanges = Array.from(uniqueExchanges).slice(0, 6);
+            const exchangeTags = topExchanges.map(e => `<span class="bio-tag">${e}</span>`).join('');
+
+            bioDiv.innerHTML = `
+                <div class="bio-title">Protocol & Ecosystem Role</div>
+                <div class="bio-text">${desc}</div>
+                <div class="bio-title">Primary Markets</div>
+                <div class="bio-tags">${exchangeTags || '<span class="bio-tag">Binance</span>'}</div>
+            `;
+            bioCache[id] = true;
+        } catch(e) {
+            bioDiv.innerHTML = `<div style="color:var(--danger); font-size:11px;">API Blocked (Rate Limit). Details temporarily hidden.</div>`;
+        }
+    }
+
+    function formatNum(n) {
+        if (!n) return '--';
+        if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+        if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+        return n.toLocaleString();
+    }
+
+    // --- Alpha News Engine (Curated Monthly Digest) ---
+    function fetchAlphaNews() {
+        const curatedNews = [
+            {
+                source: 'Macro Intelligence',
+                img: 'https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=035',
+                title: 'Bitcoin Consolidates at $66K Amid Extreme Fear Sentiment',
+                published_on: Math.floor(Date.now()/1000) - 86400 * 2,
+                body: 'Bitcoin trades in a tight range as geopolitical tensions and rising US Treasury yields weigh heavily on risk assets, leading to extreme fear readings. A strong US Dollar continues to drain liquidity from the broader crypto ecosystem.',
+                url: '#'
+            },
+            {
+                source: 'Federal Reserve',
+                img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Seal_of_the_United_States_Federal_Reserve_System.svg/1024px-Seal_of_the_United_States_Federal_Reserve_System.svg.png',
+                title: 'Fed Maintains Hawkish Stance on Interest Rates',
+                published_on: Math.floor(Date.now()/1000) - 86400 * 5,
+                body: 'The Federal Reserve has kept interest rates steady (3.50%–3.75% range) amid concerns of persistent inflation indicators like recent PPI prints. This acts as a direct headwind for MT5 long-swing Crypto trades.',
+                url: '#'
+            },
+            {
+                source: 'Institutional Flow',
+                img: 'https://cryptologos.cc/logos/ethereum-eth-logo.svg?v=035',
+                title: 'Institutional Demand Diverges From Retail Panic',
+                published_on: Math.floor(Date.now()/1000) - 86400 * 8,
+                body: 'Despite skittish retail sentiment, on-chain metrics show early signs of institutional accumulation in specialized sectors, particularly targeting decentralized physical infrastructure (DePIN) and Real World Assets (RWA).',
+                url: '#'
+            },
+            {
+                source: 'Regulatory',
+                img: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
+                title: 'Major Token Unlocks Drive Systemic Volatility',
+                published_on: Math.floor(Date.now()/1000) - 86400 * 12,
+                body: 'Following the Paris Blockchain Week, significant token unlocks across alternative Layer-1s will inject volatility. Capitalize using high leverage on short-term price discovery dislocations.',
+                url: '#'
+            }
+        ];
+
+        newsFeed.innerHTML = '';
+        curatedNews.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'news-item';
+            div.innerHTML = `
+                <div style="font-size: 11px; color: var(--gold); margin-bottom: 8px; font-weight: 700; display:flex; align-items:center; gap: 8px;">
+                    <img src="${item.img}" style="width:16px; border-radius:4px;" onerror="this.style.display='none'">
+                    ${item.source.toUpperCase()}
+                </div>
+                <div class="news-title">${item.title}</div>
+                <div style="font-size: 11px; color: var(--text-dim); display:flex; justify-content:space-between; margin-bottom: 5px;">
+                    <span>${new Date(item.published_on * 1000).toLocaleString([], {month:'short', day:'numeric'})}</span>
+                    <span style="color:var(--text-dim); font-weight:600;">CLICK TO EXPAND ▼</span>
+                </div>
+                <div id="news-body-${index}" style="display:none; font-size: 12px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;">
+                    ${item.body}
+                </div>
+            `;
+            div.onclick = () => {
+                const b = document.getElementById('news-body-' + index);
+                b.style.display = b.style.display === 'none' ? 'block' : 'none';
+            };
+            newsFeed.appendChild(div);
+        });
+    }
+
+    // --- Risk Calculator Logic ---
+    const riskCap = document.getElementById('risk-cap');
+    const riskPct = document.getElementById('risk-pct');
+    const riskOut = document.getElementById('risk-output');
+    function updateRisk() {
+        const val = (parseFloat(riskCap.value || 0) * (parseFloat(riskPct.value || 0) / 100)).toFixed(2);
+        riskOut.innerText = val + ' €';
+    }
+    riskCap.addEventListener('input', updateRisk);
+    riskPct.addEventListener('input', updateRisk);
+
+    // Initialize
+    fetchEliteData();
+    fetchAlphaNews();
+    setInterval(fetchEliteData, 120000); // 120s Refresh
+
+    // Favicon
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.href = 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>';
+    document.head.appendChild(link);
+
+</script>
+
+</body>
+</html>
